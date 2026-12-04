@@ -14,7 +14,6 @@ import 'package:PiliPlus/http/video.dart';
 import 'package:PiliPlus/models/common/video/source_type.dart';
 import 'package:PiliPlus/models_new/member_card_info/data.dart';
 import 'package:PiliPlus/models_new/relation/data.dart';
-import 'package:PiliPlus/models_new/video/video_ai_conclusion/model_result.dart';
 import 'package:PiliPlus/models_new/video/video_detail/data.dart';
 import 'package:PiliPlus/models_new/video/video_detail/dimension.dart';
 import 'package:PiliPlus/models_new/video/video_detail/episode.dart';
@@ -28,7 +27,6 @@ import 'package:PiliPlus/pages/video/reply/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_repeat.dart';
 import 'package:PiliPlus/services/logger.dart';
 import 'package:PiliPlus/services/service_locator.dart';
-import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/android/android_helper.dart';
 import 'package:PiliPlus/utils/device_utils.dart';
 import 'package:PiliPlus/utils/extension/size_ext.dart';
@@ -56,17 +54,12 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
   late final Rx<RelationData> followStatus = Rx(RelationData());
   late final RxMap staffRelations = {}.obs;
 
-  // 是否正在进入应用内小窗
-  bool isEnteringPip = false;
-
   // 是否点踩
   final RxBool hasDislike = false.obs;
 
   late final showArgueMsg = Pref.showArgueMsg;
-  late final enableAi = Pref.enableAi;
   late final horizontalMemberPage = Pref.horizontalMemberPage;
 
-  AiConclusionResult? aiConclusionResult;
 
   late final Map<int?, bool> seasonFavState = {};
 
@@ -570,7 +563,6 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
 
       if (lastBvid != bvid) {
         reload = true;
-        aiConclusionResult = null;
 
         if (cover != null && cover.isNotEmpty) {
           videoDetailCtr.cover.value = cover;
@@ -621,12 +613,6 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
 
   @override
   void onClose() {
-    if (kDebugMode) {
-      logger.i(
-        '[UgcIntroController] onClose() called, isEnteringPip: $isEnteringPip',
-      );
-    }
-    if (isEnteringPip) return;
     indexNotifier.dispose();
     super.onClose();
   }
@@ -816,41 +802,6 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
     }
 
     return false;
-  }
-
-  // ai总结
-  static Future<AiConclusionResult?> getAiConclusion(
-    String bvid,
-    int cid,
-    int? mid,
-  ) async {
-    if (!Accounts.heartbeat.isLogin) {
-      SmartDialog.showToast("账号未登录");
-      return null;
-    }
-    SmartDialog.showLoading(msg: '正在获取AI总结');
-    final res = await VideoHttp.aiConclusion(
-      bvid: bvid,
-      cid: cid,
-      upMid: mid,
-    );
-    SmartDialog.dismiss();
-    if (res case Success(:final response)) {
-      return response.modelResult;
-    } else if (res is Error && res.code == 1) {
-      SmartDialog.showToast("AI处理中，请稍后再试");
-    } else {
-      SmartDialog.showToast("当前视频暂不支持AI视频总结");
-    }
-    return null;
-  }
-
-  Future<void> aiConclusion() async {
-    aiConclusionResult = await getAiConclusion(
-      bvid,
-      cid.value,
-      videoDetail.value.owner?.mid,
-    );
   }
 
 }

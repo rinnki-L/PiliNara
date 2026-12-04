@@ -54,8 +54,6 @@ abstract final class SettingBoxKey {
       customCDNUrl = 'customCDNUrl',
       disableAudioCDN = 'disableAudioCDN',
       autoPiP = 'autoPiP',
-      enableInAppPip = 'enableInAppPip',
-      enableInAppPipToSystemPip = 'enableInAppPipToSystemPip',
       enableAutoLongPressSpeed = 'enableAutoLongPressSpeed',
       useRelativeSlide = 'useRelativeSlide',
       sliderDuration = 'sliderOffset',
@@ -95,7 +93,6 @@ abstract final class SettingBoxKey {
       enableWordRe = 'enableWordRe',
       enableSearchWord = 'enableSearchWord',
       enableSystemProxy = 'enableSystemProxy',
-      enableAi = 'enableAi',
       disableLikeMsg = 'disableLikeMsg',
       defaultHomePage = 'defaultHomePage',
       previewQuality = 'previewQuality',
@@ -215,16 +212,6 @@ abstract final class SettingBoxKey {
       filterIntro = 'filterIntro',
       showRefreshFAB = 'showRefreshFAB';
 
-  static const String enableAiChat = 'enableAiChat',
-      aiApiUrl = 'aiApiUrl',
-      aiApiKey = 'aiApiKey',
-      aiModel = 'aiModel',
-      aiModelListCache = 'aiModelListCache',
-      aiModelListCacheTime = 'aiModelListCacheTime',
-      aiPromptTemplates = 'aiPromptTemplates',
-      aiAutoScroll = 'aiAutoScroll',
-      aiReasoningEffort = 'aiReasoningEffort';
-
   static const String enableFullScreenSC = 'enableFullScreenSC',
       fullScreenSCOpacity = 'fullScreenSCOpacity',
       fullScreenSCScale = 'fullScreenSCScale';
@@ -310,14 +297,6 @@ abstract final class SettingBoxKey {
   static const String themeMode = 'themeMode',
       defaultTextScale = 'textScale',
       appFontWeightV2 = 'appFontWeightV2',
-      customFontPath = 'customFontPath',
-      customFontFamily = 'customFontFamily',
-      customFontName = 'customFontName',
-      danmakuFontSyncMode = 'danmakuFontSyncMode',
-      enableCustomDanmakuFont = 'enableCustomDanmakuFont',
-      customDanmakuFontPath = 'customDanmakuFontPath',
-      customDanmakuFontFamily = 'customDanmakuFontFamily',
-      customDanmakuFontName = 'customDanmakuFontName',
       dynamicColor = 'dynamicColor',
       customColor = 'customColor',
       displayMode = 'displayMode',
@@ -348,10 +327,7 @@ abstract final class SettingBoxKey {
       saveReply = 'saveReply',
       swapReplyLikeDislike = 'swapReplyLikeDislike',
       foldDepth = 'foldDepth',
-      remarkReplaceName = 'remarkReplaceName',
-      appFont = 'appFont',
-      customAppFont = 'customAppFont',
-      customAppFontNames = 'customAppFontNames';
+      remarkReplaceName = 'remarkReplaceName';
 }
 
 abstract final class LocalCacheKey {

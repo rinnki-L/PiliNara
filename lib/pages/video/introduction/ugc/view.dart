@@ -1,4 +1,3 @@
-import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/animated_height.dart';
@@ -14,7 +13,6 @@ import 'package:PiliPlus/common/widgets/selection_text.dart';
 import 'package:PiliPlus/common/widgets/stat/stat.dart';
 import 'package:PiliPlus/common/widgets/translucent_column.dart';
 import 'package:PiliPlus/http/sponsor_block.dart';
-import 'package:PiliPlus/models_new/video/video_ai_conclusion/model_result.dart';
 import 'package:PiliPlus/models_new/video/video_detail/data.dart';
 import 'package:PiliPlus/models_new/video/video_detail/desc_v2.dart';
 import 'package:PiliPlus/models_new/video/video_detail/episode.dart';
@@ -55,16 +53,12 @@ class UgcIntroPanel extends StatefulWidget {
   const UgcIntroPanel({
     super.key,
     required this.heroTag,
-    required this.showAiBottomSheet,
-    required this.showAiChatBottomSheet,
     required this.showEpisodes,
     required this.onShowMemberPage,
     required this.isPortrait,
     required this.isHorizontal,
   });
   final String heroTag;
-  final Function showAiBottomSheet;
-  final VoidCallback showAiChatBottomSheet;
   final ShowEpisodes showEpisodes;
   final ValueChanged<int?> onShowMemberPage;
   final bool isPortrait;
@@ -134,7 +128,6 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                     clipBehavior: .none,
                     children: [
                       _buildInfo(videoDetail.stat, videoDetail.pubdate),
-                      if (introController.enableAi) _aiBtn,
                     ],
                   ),
                   if (introController.showArgueMsg)
@@ -555,14 +548,6 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
             semanticsLabel: '分享',
             text: !isLoading ? NumUtils.numFormat(stat!.share!) : null,
           ),
-          if (Pref.enableAiChat)
-            ActionItem(
-              icon: const Icon(Icons.auto_awesome),
-              onTap: widget.showAiChatBottomSheet,
-              selectStatus: false,
-              semanticsLabel: 'AI分析',
-              text: 'AI',
-            ),
         ],
       ),
     );
@@ -1018,37 +1003,6 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
       ],
     );
   }
-
-  Widget get _aiBtn => Positioned(
-    right: 8,
-    child: Center(
-      child: GestureDetector(
-        behavior: .opaque,
-        onTap: () async {
-          if (introController.aiConclusionResult == null) {
-            await introController.aiConclusion();
-          }
-          if (introController.aiConclusionResult case AiConclusionResult(
-            :final summary,
-            :final outline,
-          )) {
-            if (summary?.isNotEmpty == true || outline?.isNotEmpty == true) {
-              widget.showAiBottomSheet();
-            } else {
-              SmartDialog.showToast("当前视频不支持AI视频总结");
-            }
-          }
-        },
-        child: Image.asset(
-          semanticLabel: 'AI总结',
-          Assets.ai,
-          height: 18,
-          width: 18,
-          cacheHeight: 18.cacheSize(context),
-        ),
-      ),
-    ),
-  );
 
   Widget _buildTags(List<VideoTagItem> tags) {
     return Padding(

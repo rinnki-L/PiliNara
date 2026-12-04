@@ -1,6 +1,5 @@
 import 'package:PiliPlus/pages/setting/models/dm_settings.dart';
 import 'package:PiliPlus/pages/setting/models/dynamics_settings.dart';
-import 'package:PiliPlus/pages/setting/models/extra_settings.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/models/play_settings.dart';
 import 'package:PiliPlus/pages/setting/models/privacy_settings.dart';
@@ -18,7 +17,6 @@ enum SettingType {
   dmSetting('弹幕设置'),
   replySetting('评论设置'),
   styleSetting('外观设置'),
-  extraSetting('其它设置'),
   webdavSetting('WebDAV 设置'),
   about('关于'),
   ;
@@ -35,7 +33,6 @@ enum SettingType {
     .dmSetting => dmSettings,
     .replySetting => replySettings,
     .styleSetting => styleSettings,
-    .extraSetting => extraSettings,
     .webdavSetting || .about => throw UnimplementedError(),
   };
 }

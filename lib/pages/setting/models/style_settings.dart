@@ -101,12 +101,6 @@ List<SettingsModel> get styleSettings => [
     needReboot: true,
   ),
   NormalModel(
-    title: 'App字体设置',
-    subtitle: '点击设置',
-    leading: const Icon(Icons.text_fields),
-    onTap: (context, setState) => Get.toNamed('/fontSetting'),
-  ),
-  NormalModel(
     title: '界面缩放',
     getSubtitle: () => '当前缩放比例：${Pref.uiScale.toStringAsFixed(2)}',
     leading: const Icon(Icons.zoom_in_outlined),

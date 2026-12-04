@@ -31,9 +31,8 @@ import 'package:PiliPlus/plugin/pl_player/models/speed_lock_hint.dart';
 import 'package:PiliPlus/plugin/pl_player/models/video_fit_type.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/danmaku_options.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
-import 'package:PiliPlus/services/live_pip_overlay_service.dart';
-import 'package:PiliPlus/services/pip_overlay_service.dart';
 import 'package:PiliPlus/services/service_locator.dart';
+import 'package:PiliPlus/services/video_stack_manager.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/android/android_helper.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
@@ -407,10 +406,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   static bool _isVideoPage(String routeName) {
     return routeName == '/videoV' || routeName == '/liveRoom';
-  }
-
-  bool get _isInInAppPip {
-    return PipOverlayService.isInPipMode || LivePipOverlayService.isInPipMode;
   }
 
   void enterPip({bool autoEnter = false}) {
@@ -814,8 +809,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         if (call.method == 'onPipChanged') {
           final bool isInPip = call.arguments as bool;
           isNativePip.value = isInPip;
-          PipOverlayService.isNativePip = isInPip;
-          LivePipOverlayService.isNativePip = isInPip;
           handleAutoAudioOnlyPipChanged(isInPip);
         }
       });
@@ -835,10 +828,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   void _onUserLeaveHint() {
-    if (_isInInAppPip) {
-      enterPip();
-      return;
-    }
     if (playerStatus.isPlaying && _isCurrVideoPage) {
       enterPip();
     }
@@ -1035,7 +1024,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       // 换视频/换P：结束长按及倍速锁定，恢复长按前速度。
       // 必须先于临时配置重置执行，否则 lastPlaybackSpeed 会被先行覆盖
       await releaseSpeedLock();
-      final nextVideoContextKey = PipOverlayService.buildVideoContextKey(
+      final nextVideoContextKey = VideoStackManager.buildVideoContextKey(
         videoType: videoType ?? VideoType.ugc,
         bvid: bvid,
         cid: cid,
@@ -1396,7 +1385,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
           if (_isAutoEnterPip &&
               _autoAudioState != AutoAudioOnlyState.autoAudioOnly) {
-            if (_isCurrVideoPage || _isInInAppPip) {
+            if (_isCurrVideoPage) {
               enterPip(autoEnter: true);
             } else {
               _disableAutoEnterPip();

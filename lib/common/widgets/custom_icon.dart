@@ -6,7 +6,6 @@ import 'package:flutter/widgets.dart' show IconData;
 abstract final class CustomIcons {
   static const _kFontFam = 'custom_icon';
 
-  static const IconData ai_circle = IconData(0xe800, fontFamily: _kFontFam);
   static const IconData dm_off = IconData(0xe801, fontFamily: _kFontFam);
   static const IconData dm_on = IconData(0xe802, fontFamily: _kFontFam);
   static const IconData dm_settings = IconData(0xe803, fontFamily: _kFontFam);

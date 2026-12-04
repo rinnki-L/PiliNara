@@ -59,12 +59,10 @@ const int _kTrimCount = _kMaxChatCount + 50;
 const int _kSafeTrimIndex = 200;
 
 class LiveRoomController extends GetxController {
-  LiveRoomController(this.heroTag, {this.fromPip = false});
+  LiveRoomController(this.heroTag);
   final String heroTag;
-  final bool fromPip;
 
   late int roomId;
-  bool isReturningFromPip = false;
   int? ruid;
   DanmakuController<DanmakuExtra>? danmakuController;
   PlPlayerController plPlayerController = PlPlayerController.getInstance(
@@ -79,14 +77,7 @@ class LiveRoomController extends GetxController {
 
   final liveTime = Rxn<int>();
 
-  // PiP 模式标志
-  RxBool isInPipMode = false.obs;
-
-  // 三点菜单「应用内画中画」的触发入口，由直播页 State 绑定：
-  // 小窗流程依赖页面的路由生命周期（pop 收起），controller 自身无法发起
-  VoidCallback? onRequestInAppPip;
-
-  /// 直播页能否被 pop：页面 popScope 的 canPop 与三点菜单小窗入口共用
+  /// 直播页能否被 pop：页面 popScope 的 canPop 判断
   bool get canPopPage =>
       !plPlayerController.isFullScreen.value && !plPlayerController.isDesktopPip;
 
@@ -260,18 +251,7 @@ class LiveRoomController extends GetxController {
     isLogin = account.isLogin;
     mid = account.mid;
 
-    // 直接透传构造函数传入的 fromPip 标志，因为它在 view.dart 中已经经过了校验
-    isReturningFromPip = fromPip;
-
-    if (isReturningFromPip) {
-      isPortrait.value = plPlayerController.isVertical;
-      isLoaded.value = true;
-      // 播放器无需重建，但 stream/ruid/liveTime 等元数据随旧 controller 丢失，
-      // 必须重新拉取；playerInit 会因 isReturningFromPip 跳过数据源初始化
-      queryLiveUrl();
-    } else {
-      queryLiveUrl(autoFullScreenFlag: true);
-    }
+    queryLiveUrl(autoFullScreenFlag: true);
     queryLiveInfoH5();
     if (Accounts.heartbeat.isLogin && !Pref.historyPause) {
       VideoHttp.roomEntryAction(roomId: roomId);
@@ -288,11 +268,6 @@ class LiveRoomController extends GetxController {
     if (videoUrl == null) {
       return null;
     }
-    // 如果是从小窗返回，播放器已在播放，跳过初始化
-    if (isReturningFromPip) {
-      return null;
-    }
-
     // 当前引用已失效时，重新取得单例并持有一次引用。
     if (!identical(plPlayerController, PlPlayerController.instance)) {
       plPlayerController = PlPlayerController.getInstance(isLive: true);
@@ -369,9 +344,6 @@ class LiveRoomController extends GetxController {
         if (!isLoaded.value && Accounts.heartbeat.isLogin) _fetchBlockRules(),
       ]);
 
-      // 置于 initLiveUrl 之后：恢复场景的首次拉取靠该标志让 playerInit 跳过
-      // 数据源重建，完成后清零，切换路线/画质才会真正重建数据源
-      isReturningFromPip = false;
       isUnstartedRoom.value = false;
       isLoaded.value = true;
     } else {
@@ -732,24 +704,21 @@ class LiveRoomController extends GetxController {
     _stopSizeSub();
     // 心跳定时器是静态的，无论是否小窗都要取消
     LiveHttp.cancelLiveHeartbeat();
-    // 如果在小窗模式，不清理资源
-    if (!isInPipMode.value) {
-      closeLiveMsg();
-      cancelLikeTimer();
-      cancelLiveTimer();
-      savedDanmaku?.clear();
-      savedDanmaku = null;
-      messages.clear();
-      if (showSuperChat) {
-        superChatMsg.clear();
-        fsSC.value = null;
-      }
-      scrollController
-        ..removeListener(listener)
-        ..dispose();
-      pageController?.dispose();
-      danmakuController = null;
+    closeLiveMsg();
+    cancelLikeTimer();
+    cancelLiveTimer();
+    savedDanmaku?.clear();
+    savedDanmaku = null;
+    messages.clear();
+    if (showSuperChat) {
+      superChatMsg.clear();
+      fsSC.value = null;
     }
+    scrollController
+      ..removeListener(listener)
+      ..dispose();
+    pageController?.dispose();
+    danmakuController = null;
     super.onClose();
   }
 

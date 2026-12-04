@@ -21,7 +21,6 @@ import 'package:PiliPlus/models_new/popular/popular_series_list/list.dart';
 import 'package:PiliPlus/models_new/popular/popular_series_one/data.dart';
 import 'package:PiliPlus/models_new/triple/pgc_triple.dart';
 import 'package:PiliPlus/models_new/triple/ugc_triple.dart';
-import 'package:PiliPlus/models_new/video/video_ai_conclusion/data.dart';
 import 'package:PiliPlus/models_new/video/video_detail/data.dart';
 import 'package:PiliPlus/models_new/video/video_note_list/data.dart';
 import 'package:PiliPlus/models_new/video/video_play_info/data.dart';
@@ -40,7 +39,6 @@ import 'package:PiliPlus/utils/subtitle_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:PiliPlus/utils/parse_int.dart';
 import 'package:PiliPlus/utils/wbi_sign.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:protobuf/protobuf.dart';
 
@@ -924,30 +922,6 @@ abstract final class VideoHttp {
     }
   }
 
-  static Future<LoadingState<AiConclusionData>> aiConclusion({
-    required String bvid,
-    required int cid,
-    int? upMid,
-  }) async {
-    final params = await WbiSign.makSign({
-      'bvid': bvid,
-      'cid': cid,
-      'up_mid': ?upMid,
-    });
-    final res = await Request().get(Api.aiConclusion, queryParameters: params);
-    final int? code = res.data['code'];
-    if (code == 0) {
-      final int? dataCode = res.data['data']?['code'];
-      if (dataCode == 0) {
-        return Success(AiConclusionData.fromJson(res.data['data']));
-      } else {
-        return Error(null, code: dataCode);
-      }
-    } else {
-      return Error(res.data['message']);
-    }
-  }
-
   static Future<LoadingState<PlayInfoData>> playInfo({
     String? aid,
     String? bvid,
@@ -989,48 +963,6 @@ abstract final class VideoHttp {
       }
     }
     return null;
-  }
-
-  static final _fillerWords = RegExp(
-    r'(嗯+|啊+|额+|呃+|那个|就是说|然后呢|对吧|是吧|对不对|你知道吗|反正就是|基本上|说实话)',
-  );
-
-  /// Fetch raw subtitle body JSON list from URL.
-  static Future<List?> fetchSubtitleBody(
-    String subtitleUrl, {
-    CancelToken? cancelToken,
-  }) async {
-    final res = await Request().get("https:$subtitleUrl", cancelToken: cancelToken);
-    return res.data?['body'] as List?;
-  }
-
-  /// Preprocess subtitle body JSON for AI analysis.
-  /// Returns (compressed text, isTooLong).
-  static ({String text, bool isTooLong}) preprocessSubtitlesForAi(
-    List body,
-  ) {
-    final sb = StringBuffer();
-    // Check if any subtitle exceeds 1 hour to determine format
-    final hasHour = body.isNotEmpty && (body.last['from'] as num) >= 3600;
-    for (final item in body) {
-      final from = item['from'] as num;
-      final content = (item['content'] as String?)?.trim() ?? '';
-      if (content.isEmpty) continue;
-      final h = from ~/ 3600;
-      final m = (from % 3600) ~/ 60;
-      final s = (from % 60).toInt();
-      final ts = hasHour
-          ? '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}'
-          : '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
-      sb.writeln('[$ts] $content');
-    }
-
-    // Second level: remove filler words
-    var text = sb.toString().replaceAll(_fillerWords, '');
-    // Collapse multiple blank lines
-    text = text.replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
-
-    return (text: text, isTooLong: text.length > 20000);
   }
 
   static bool _canAddRank(Map i) {

@@ -37,9 +37,6 @@ class VideoReplyController extends ReplyController<MainListReply>
   final String heroTag;
   late final videoCtr = Get.find<VideoDetailController>(tag: heroTag);
 
-  // 是否正在进入应用内小窗
-  bool isEnteringPip = false;
-
   MentionItem? get mentionItem {
     if (videoCtr.isUgc) {
       try {
@@ -96,14 +93,6 @@ class VideoReplyController extends ReplyController<MainListReply>
 
   @override
   void onClose() {
-    if (kDebugMode) {
-      print(
-        '[PiliNara] VideoReplyController onClose called, isEnteringPip: $isEnteringPip',
-      );
-    }
-    if (isEnteringPip) {
-      return;
-    }
     super.onClose();
   }
 }

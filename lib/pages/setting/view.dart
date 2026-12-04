@@ -5,11 +5,9 @@ import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/http/login.dart';
 import 'package:PiliPlus/models/common/setting_type.dart';
 import 'package:PiliPlus/pages/about/view.dart';
-import 'package:PiliPlus/pages/login/controller.dart';
 import 'package:PiliPlus/pages/setting/common_setting.dart';
 import 'package:PiliPlus/pages/setting/dynamics_setting.dart';
 import 'package:PiliPlus/pages/setting/reply_setting.dart';
-import 'package:PiliPlus/pages/setting/widgets/multi_select_dialog.dart';
 import 'package:PiliPlus/pages/webdav/view.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
@@ -87,11 +85,6 @@ class _SettingPageState extends State<SettingPage> {
       icon: Icon(Icons.style_outlined),
     ),
     _SettingsModel(
-      type: .extraSetting,
-      subtitle: '震动、搜索、收藏、ai、代理、更新检查等',
-      icon: Icon(Icons.extension_outlined),
-    ),
-    _SettingsModel(
       type: .webdavSetting,
       icon: Icon(MdiIcons.databaseCogOutline),
     ),
@@ -139,8 +132,7 @@ class _SettingPageState extends State<SettingPage> {
                       .videoSetting ||
                       .playSetting ||
                       .dmSetting ||
-                      .styleSetting ||
-                      .extraSetting => CommonSetting(
+                      .styleSetting => CommonSetting(
                         settingType: _type,
                         showAppBar: false,
                       ),
@@ -173,8 +165,7 @@ class _SettingPageState extends State<SettingPage> {
           .videoSetting ||
           .playSetting ||
           .dmSetting ||
-          .styleSetting ||
-          .extraSetting => CommonSetting(settingType: type),
+          .styleSetting => CommonSetting(settingType: type),
           .webdavSetting => const WebDavSettingPage(),
           .about => const AboutPage(),
         },
@@ -216,11 +207,6 @@ class _SettingPageState extends State<SettingPage> {
                     : Text(item.subtitle!, style: subTitleStyle),
               ),
             ),
-        ListTile(
-          onTap: () => LoginPageController.switchAccountDialog(context),
-          leading: const Icon(Icons.switch_account_outlined),
-          title: Text('切换账号', style: titleStyle),
-        ),
         Obx(
           () => _noAccount.value
               ? const SizedBox.shrink()
@@ -256,69 +242,41 @@ class _SettingPageState extends State<SettingPage> {
   }
 
   Future<void> _logoutDialog(BuildContext context) async {
-    final result = await showDialog<Set<LoginAccount>>(
+    final account = Accounts.main;
+    if (!account.isLogin) return;
+    final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => MultiSelectDialog<LoginAccount>(
-        title: '选择要登出的账号uid',
-        initValues: const Iterable.empty(),
-        values: {
-          for (final i in Accounts.account.values) i: i.mid.toString(),
-        },
+      builder: (context) => AlertDialog(
+        title: const Text('提示'),
+        content: const Text('确认要退出登录吗？'),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(result: false),
+            child: Text(
+              '点错了',
+              style: TextStyle(color: theme.colorScheme.outline),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Get.back(result: true),
+            child: Text(
+              '确认',
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+          ),
+        ],
       ),
     );
-    if (!context.mounted || result == null || result.isEmpty) return;
+    if (confirmed != true || !context.mounted) return;
 
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('提示'),
-          content: Text(
-            "确认要退出以下账号登录吗\n\n${result.map((i) => i.mid).join('\n')}",
-          ),
-          actions: [
-            TextButton(
-              onPressed: Get.back,
-              child: Text(
-                '点错了',
-                style: TextStyle(color: theme.colorScheme.outline),
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                Get.back();
-                _removeAccounts(result);
-              },
-              child: Text(
-                '仅登出',
-                style: TextStyle(color: theme.colorScheme.error),
-              ),
-            ),
-            TextButton(
-              onPressed: () async {
-                SmartDialog.showLoading();
-                final res = await Future.wait(result.map(_logoutWrapper));
-                SmartDialog.dismiss();
-                final logoutAccounts = res.nonNulls.toSet();
-                if (logoutAccounts.isEmpty) {
-                  SmartDialog.showToast('所选账号均退出登录失败');
-                } else {
-                  Get.back();
-                  _removeAccounts(logoutAccounts);
-                  if (logoutAccounts.length != result.length) {
-                    result.removeWhere(logoutAccounts.contains);
-                    SmartDialog.showToast(
-                      '账号 ${result.map((i) => i.mid).join(",")} 退出登录失败',
-                    );
-                  }
-                }
-              },
-              child: const Text('确认'),
-            ),
-          ],
-        );
-      },
-    );
+    SmartDialog.showLoading();
+    final res = await _logoutWrapper(account);
+    SmartDialog.dismiss();
+    if (res != null) {
+      await _removeAccounts({res});
+    } else {
+      SmartDialog.showToast('退出登录失败');
+    }
   }
 
   Widget _buildSearchItem(ThemeData theme) => Padding(

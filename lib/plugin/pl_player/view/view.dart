@@ -101,7 +101,6 @@ class PLVideoPlayer extends StatefulWidget {
     this.showEpisodes,
     this.showViewPoints,
     this.isPipMode = false,
-    this.isInAppPip = false,
     this.fill = Colors.black,
     this.alignment = Alignment.center,
     super.key,
@@ -119,9 +118,6 @@ class PLVideoPlayer extends StatefulWidget {
   final VoidCallback? showViewPoints;
   final bool isPipMode;
 
-  /// 应用内小窗（我们独有的浮窗，非系统 PiP）。
-  /// 窗口过小时不渲染字幕，避免（尤其是双语）字幕挤占画面。
-  final bool isInAppPip;
   final Color fill;
   final Alignment alignment;
 
@@ -288,7 +284,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       vsync: this,
       duration: const Duration(milliseconds: 100),
     );
-    // 挂载前 showControls 可能已被置真（如小窗恢复路径在页面 initState 先行
+    // 挂载前 showControls 可能已被置真（如页面 initState 先行
     // controls = true，播放器随 videoState 延后挂载）——Rx.listen 只收变更
     // 事件，不同步初值的话控制栏要等下一次 showControls 变更才会入场。
     // 延迟到首帧后执行，让 headerControl 的时间/电量状态也能被正确启动。
@@ -1716,7 +1712,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         if (widget.danmuWidget case final danmaku?)
           Positioned.fill(top: _kDanmakuTopInset, child: danmaku),
 
-        if (!isLive && !widget.isInAppPip)
+        if (!isLive)
           Positioned.fill(
             child: IgnorePointer(
               ignoring: !plPlayerController.enableDragSubtitle,

@@ -34,10 +34,7 @@ abstract final class GStorage {
   ];
 
   /// 不参与导出的设置项：本机临时缓存，换设备/重装后导入无意义
-  static const nonExportableSettingKeys = {
-    SettingBoxKey.aiModelListCache,
-    SettingBoxKey.aiModelListCacheTime,
-  };
+  static const nonExportableSettingKeys = <SettingBoxKey>{};
   static late final Box<Uint8List>? reply;
 
   static Future<void> init() async {

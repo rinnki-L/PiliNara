@@ -6,7 +6,6 @@ import 'package:PiliPlus/common/widgets/gesture/horizontal_drag_gesture_recogniz
 import 'package:PiliPlus/common/widgets/pair.dart';
 import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/models/common/bar_hide_type.dart';
-import 'package:PiliPlus/models/common/danmaku/danmaku_font_sync_mode.dart';
 import 'package:PiliPlus/models/common/dm_chart_source.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamics_type.dart';
@@ -991,50 +990,6 @@ abstract final class Pref {
     return .values[val];
   }
 
-  static String? get customFontPath =>
-      _setting.get(SettingBoxKey.customFontPath);
-
-  static String? get customFontFamily {
-    final value = _setting.get(
-      SettingBoxKey.customFontFamily,
-      defaultValue: '',
-    );
-    return value is String && value.isNotEmpty ? value : null;
-  }
-
-  static String? get customFontName {
-    final value = _setting.get(SettingBoxKey.customFontName, defaultValue: '');
-    return value is String && value.isNotEmpty ? value : null;
-  }
-
-  static DanmakuFontSyncMode get danmakuFontSyncMode =>
-      DanmakuFontSyncMode.values[_setting.get(
-        SettingBoxKey.danmakuFontSyncMode,
-        defaultValue: DanmakuFontSyncMode.global.index,
-      )];
-
-  static bool get enableCustomDanmakuFont =>
-      _setting.get(SettingBoxKey.enableCustomDanmakuFont, defaultValue: false);
-
-  static String? get customDanmakuFontPath =>
-      _setting.get(SettingBoxKey.customDanmakuFontPath);
-
-  static String? get customDanmakuFontFamily {
-    final value = _setting.get(
-      SettingBoxKey.customDanmakuFontFamily,
-      defaultValue: '',
-    );
-    return value is String && value.isNotEmpty ? value : null;
-  }
-
-  static String? get customDanmakuFontName {
-    final value = _setting.get(
-      SettingBoxKey.customDanmakuFontName,
-      defaultValue: '',
-    );
-    return value is String && value.isNotEmpty ? value : null;
-  }
-
   static bool get enableDragSubtitle =>
       _setting.get(SettingBoxKey.enableDragSubtitle, defaultValue: false);
 
@@ -1318,12 +1273,6 @@ abstract final class Pref {
   static bool get autoPiP =>
       _setting.get(SettingBoxKey.autoPiP, defaultValue: false);
 
-  static bool get enableInAppPip =>
-      _setting.get(SettingBoxKey.enableInAppPip, defaultValue: true);
-
-  static bool get enableInAppPipToSystemPip =>
-      _setting.get(SettingBoxKey.enableInAppPipToSystemPip, defaultValue: true);
-
   static bool get enableSponsorBlock =>
       _setting.get(SettingBoxKey.enableSponsorBlock, defaultValue: false);
 
@@ -1419,8 +1368,6 @@ abstract final class Pref {
     defaultValue: AudioOutput.defaultValue,
   );
 
-  static bool get enableAi =>
-      _setting.get(SettingBoxKey.enableAi, defaultValue: false);
 
   static bool get enablePredictiveBack =>
       _setting.get(SettingBoxKey.enablePredictiveBack, defaultValue: true);
@@ -1661,71 +1608,6 @@ abstract final class Pref {
   static bool get removeSafeArea =>
       _setting.get(SettingBoxKey.removeSafeArea, defaultValue: false);
 
-  // AI 视频分析设置
-  static bool get enableAiChat =>
-      _setting.get(SettingBoxKey.enableAiChat, defaultValue: false);
-
-  static set enableAiChat(bool value) =>
-      _setting.put(SettingBoxKey.enableAiChat, value);
-  static String get aiApiUrl =>
-      _setting.get(SettingBoxKey.aiApiUrl, defaultValue: '');
-
-  static set aiApiUrl(String value) =>
-      _setting.put(SettingBoxKey.aiApiUrl, value);
-
-  static String get aiApiKey =>
-      _setting.get(SettingBoxKey.aiApiKey, defaultValue: '');
-
-  static set aiApiKey(String value) =>
-      _setting.put(SettingBoxKey.aiApiKey, value);
-
-  static String get aiModel =>
-      _setting.get(SettingBoxKey.aiModel, defaultValue: '');
-
-  static set aiModel(String value) =>
-      _setting.put(SettingBoxKey.aiModel, value);
-
-  static List<String> get aiModelListCache {
-    final raw = _setting.get(SettingBoxKey.aiModelListCache, defaultValue: '');
-    if (raw.isEmpty) return [];
-    try {
-      return (jsonDecode(raw) as List).cast<String>();
-    } catch (_) {
-      return [];
-    }
-  }
-
-  static set aiModelListCache(List<String> value) =>
-      _setting.put(SettingBoxKey.aiModelListCache, jsonEncode(value));
-
-  static int get aiModelListCacheTime =>
-      _setting.get(SettingBoxKey.aiModelListCacheTime, defaultValue: 0);
-
-  static set aiModelListCacheTime(int value) =>
-      _setting.put(SettingBoxKey.aiModelListCacheTime, value);
-
-  static String get aiPromptTemplates =>
-      _setting.get(SettingBoxKey.aiPromptTemplates, defaultValue: '');
-
-  static set aiPromptTemplates(String value) =>
-      _setting.put(SettingBoxKey.aiPromptTemplates, value);
-
-  static bool get aiAutoScroll =>
-      _setting.get(SettingBoxKey.aiAutoScroll, defaultValue: true);
-
-  static set aiAutoScroll(bool value) =>
-      _setting.put(SettingBoxKey.aiAutoScroll, value);
-
-  /// 思考强度（reasoning_effort）：未干预服务商默认行为时为 'default'。
-  static String get aiReasoningEffort {
-    final value =
-        _setting.get(SettingBoxKey.aiReasoningEffort, defaultValue: 'default');
-    return value == 'auto' ? 'default' : value;
-  }
-
-  static set aiReasoningEffort(String value) =>
-      _setting.put(SettingBoxKey.aiReasoningEffort, value);
-
   static int get angleDegrees =>
       _setting.get(SettingBoxKey.angleDegrees, defaultValue: 30);
 
@@ -1762,25 +1644,8 @@ abstract final class Pref {
 
   static List? get liveStream => _setting.get(SettingBoxKey.liveStream);
 
-  static String? get appFont => _setting.get(SettingBoxKey.appFont);
-
   static bool get enableDocProvider =>
       _setting.get(SettingBoxKey.enableDocProvider, defaultValue: false);
-
-  static Map<String, String> get customAppFont => Map<String, String>.from(
-    _setting.get(
-      SettingBoxKey.customAppFont,
-      defaultValue: const <String, String>{},
-    ),
-  );
-
-  /// 已导入字体的显示名：字体族名 → 从字体文件解析出的名字
-  static Map<String, String> get customAppFontNames => Map<String, String>.from(
-    _setting.get(
-      SettingBoxKey.customAppFontNames,
-      defaultValue: const <String, String>{},
-    ),
-  );
 
   static bool get enableEmoteTooltip =>
       _setting.get(SettingBoxKey.enableEmoteTooltip, defaultValue: false);

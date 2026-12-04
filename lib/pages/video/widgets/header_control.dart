@@ -523,24 +523,6 @@ class HeaderControlState extends State<HeaderControl>
                         )
                       : null,
                 ),
-                // 全屏下也提供入口（点击后先退全屏再收起）；系统 PiP 中没有控制栏，
-                // 排除。非全屏时仍按 canPopPage 收口，不摆出点了只会 toast 的入口
-                if (!plPlayerController.isDesktopPip &&
-                    !plPlayerController.isPipMode &&
-                    (isFullScreen ||
-                        videoDetailCtr.canPopPage(isPortrait: isPortrait)))
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      videoDetailCtr.onRequestInAppPip?.call();
-                    },
-                    leading: const Icon(
-                      Icons.picture_in_picture_alt_outlined,
-                      size: 20,
-                    ),
-                    title: const Text('应用内画中画', style: titleStyle),
-                  ),
                 if (!isFileSource) ...[
                   ListTile(
                     dense: true,

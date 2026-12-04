@@ -44,8 +44,6 @@ class LocalIntroController extends CommonIntroController {
   @override
   bool get isShowOnlineTotal => false;
 
-  // 是否正在进入应用内小窗
-  bool isEnteringPip = false;
   @override
   void onChangeEpisode(BaseEpisodeItem episode) => throw UnimplementedError();
 
@@ -53,7 +51,6 @@ class LocalIntroController extends CommonIntroController {
 
   @override
   void onClose() {
-    if (isEnteringPip) return;
     super.onClose();
   }
 

@@ -32,7 +32,6 @@ abstract final class ThemeUtils {
     bool isDark = false,
   }) {
     final fontWeight = Pref.appFontWeight;
-    final fontFamily = Pref.appFont;
 
     TextTheme? textTheme;
     if (fontWeight != .normal) {
@@ -59,7 +58,6 @@ abstract final class ThemeUtils {
     final theme = ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      fontFamily: fontFamily,
       textTheme: textTheme,
       appBarTheme: AppBarTheme(
         elevation: 0,
@@ -70,7 +68,6 @@ abstract final class ThemeUtils {
         titleTextStyle: TextStyle(
           fontSize: 16,
           fontWeight: fontWeight,
-          fontFamily: fontFamily,
           color: colorScheme.onSurface,
         ),
       ),
@@ -83,8 +80,6 @@ abstract final class ThemeUtils {
         closeIconColor: colorScheme.secondary,
         backgroundColor: colorScheme.secondaryContainer,
         contentTextStyle: TextStyle(
-          fontFamily: fontFamily,
-          fontWeight: fontWeight,
           color: colorScheme.onSecondaryContainer,
         ),
       ),
@@ -103,7 +98,6 @@ abstract final class ThemeUtils {
             fontSize: 14,
             letterSpacing: 0.1,
             fontWeight: FontWeight.w500,
-            fontFamily: fontFamily,
           ),
         ),
       ),
@@ -131,7 +125,6 @@ abstract final class ThemeUtils {
         titleTextStyle: TextStyle(
           fontSize: 18,
           fontWeight: fontWeight,
-          fontFamily: fontFamily,
           color: colorScheme.onSurface,
         ),
         backgroundColor: colorScheme.surface,
@@ -149,8 +142,6 @@ abstract final class ThemeUtils {
         textStyle: TextStyle(
           fontSize: 14,
           color: Colors.white,
-          fontFamily: fontFamily,
-          fontWeight: fontWeight,
         ),
         decoration: const BoxDecoration(
           color: Color(0xE6616161), // Colors.grey[700]!.withValues(alpha: 0.9)
