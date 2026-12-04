@@ -527,6 +527,69 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     );
   }
 
+  int _beginLiveRoomLeave() {
+    if (!_liveRoomAway) {
+      _liveRoomAway = true;
+      _liveResumeEpoch += 1;
+      _liveRoomController.isPlaying =
+          plPlayerController.playerStatus.isPlaying;
+    }
+    return _liveResumeEpoch;
+  }
+
+  bool _canResumeLiveRoom(int resumeEpoch) {
+    return mounted &&
+        resumeEpoch == _liveResumeEpoch &&
+        (ModalRoute.of(context)?.isCurrent ?? false);
+  }
+
+  Future<void> _requestLiveRoomResume(int resumeEpoch) {
+    if (!_canResumeLiveRoom(resumeEpoch)) {
+      return Future<void>.value();
+    }
+    if (_liveResumeHandledEpoch == resumeEpoch) {
+      return _liveResumeFuture ?? Future<void>.value();
+    }
+
+    _liveResumeHandledEpoch = resumeEpoch;
+    _liveRoomAway = false;
+    final previousResume = _liveResumeFuture;
+
+    final resumeFuture = Future<void>.microtask(() async {
+      try {
+        if (previousResume != null) {
+          await previousResume;
+        }
+        if (!_canResumeLiveRoom(resumeEpoch)) return;
+
+        removeObserverMobile(this);
+        addObserverMobile(this);
+        plPlayerController.removeStatusLister(playerListener);
+
+        await _onPopNext();
+      } catch (error, stackTrace) {
+        logger.e(
+          'Failed to resume live room: $error\n$stackTrace',
+        );
+        if (_canResumeLiveRoom(resumeEpoch)) {
+          SmartDialog.showToast('直播恢复失败，请退出直播间后重试');
+        }
+      }
+    });
+
+    _liveResumeFuture = resumeFuture;
+    return resumeFuture;
+  }
+
+  bool _hasLiveRoomSource(PlPlayerController player) {
+    return identical(player, PlPlayerController.instance) &&
+        player.videoPlayerController != null &&
+        player.isLive &&
+        player.roomId == _liveRoomController.roomId &&
+        player.cid == null &&
+        player.dataStatus.value == DataStatus.loaded;
+  }
+
   ({bool shouldPlay, bool needsRecovery}) _prepareLiveRoomResume() {
     final ownerBeforeCleanup = PlPlayerController.playOwner;
     final bool shouldPlay =
