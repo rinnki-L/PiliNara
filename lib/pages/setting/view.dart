@@ -243,7 +243,7 @@ class _SettingPageState extends State<SettingPage> {
 
   Future<void> _logoutDialog(BuildContext context) async {
     final account = Accounts.main;
-    if (!account.isLogin) return;
+    if (account is! LoginAccount || !account.isLogin) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
