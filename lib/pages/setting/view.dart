@@ -87,6 +87,11 @@ class _SettingPageState extends State<SettingPage> {
       icon: Icon(Icons.style_outlined),
     ),
     _SettingsModel(
+      type: .extraSetting,
+      subtitle: '搜索、收藏等',
+      icon: Icon(Icons.extension_outlined),
+    ),
+    _SettingsModel(
       type: .webdavSetting,
       icon: Icon(MdiIcons.databaseCogOutline),
     ),
@@ -134,7 +139,8 @@ class _SettingPageState extends State<SettingPage> {
                       .videoSetting ||
                       .playSetting ||
                       .dmSetting ||
-                      .styleSetting => CommonSetting(
+                      .styleSetting ||
+                      .extraSetting => CommonSetting(
                         settingType: _type,
                         showAppBar: false,
                       ),
@@ -167,7 +173,8 @@ class _SettingPageState extends State<SettingPage> {
           .videoSetting ||
           .playSetting ||
           .dmSetting ||
-          .styleSetting => CommonSetting(settingType: type),
+          .styleSetting ||
+          .extraSetting => CommonSetting(settingType: type),
           .webdavSetting => const WebDavSettingPage(),
           .about => const AboutPage(),
         },
