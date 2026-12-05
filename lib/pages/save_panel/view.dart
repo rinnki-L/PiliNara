@@ -404,7 +404,7 @@ class _SavePanelState extends State<SavePanel> {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: colorScheme.surface,
-                  borderRadius: const .all(.circular(12)),
+                  borderRadius: Style.mdRadius,
                 ),
                 // PopupRoute 没有 Material，显式继承主题字体供预览和截图使用。
                 child: DefaultTextStyle(
@@ -489,7 +489,8 @@ class _SavePanelState extends State<SavePanel> {
                                                     maxLines: 1,
                                                     overflow: .ellipsis,
                                                     style: TextStyle(
-                                                      color: colorScheme.primary,
+                                                      color:
+                                                          colorScheme.primary,
                                                     ),
                                                   ),
                                                 Text(

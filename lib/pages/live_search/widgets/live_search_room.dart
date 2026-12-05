@@ -26,7 +26,7 @@ class LiveCardVSearch extends StatelessWidget {
         onTap: () => PageUtils.toLiveRoom(item.roomid),
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-        borderRadius: const .all(.circular(12)),
+        borderRadius: Style.mdRadius,
         child: Column(
           crossAxisAlignment: .start,
           children: [
@@ -43,7 +43,7 @@ class LiveCardVSearch extends StatelessWidget {
                         src: item.cover!,
                         width: maxWidth,
                         height: maxHeight,
-                        borderRadius: const .vertical(top: .circular(12)),
+                        borderRadius: const .vertical(top: Style.imgRadius),
                       ),
                       Positioned(
                         left: 0,

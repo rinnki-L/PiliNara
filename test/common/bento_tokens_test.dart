@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:PiliPlus/common/bento_tokens.dart';
+import 'package:PiliPlus/common/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -109,6 +110,11 @@ void main() {
       expect(BentoTokens.columnsFor(768), 2);
       expect(BentoTokens.columnsFor(1440), 4);
     });
+  });
+
+  test('shared card radii follow the Bento scale', () {
+    expect(Style.imgRadius.x, BentoTokens.radiusSmall);
+    expect(Style.bottomSheetRadius.topLeft.x, BentoTokens.radiusLarge);
   });
 
   testWidgets('ThemeData extension resolves a dynamic accent', (tester) async {
