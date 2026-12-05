@@ -111,6 +111,32 @@ void main() {
     });
   });
 
+  testWidgets('ThemeData extension resolves a dynamic accent', (tester) async {
+    const dynamicAccent = Color(0xFF1F8A5B);
+    final resolved = BentoTokens.light.copyWith(
+      accent: dynamicAccent,
+      focusRing: dynamicAccent,
+    );
+    late BentoTokens fromContext;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(
+          extensions: [BentoThemeData(tokens: resolved)],
+        ),
+        home: Builder(
+          builder: (context) {
+            fromContext = BentoTokens.of(context);
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    expect(fromContext.accent, dynamicAccent);
+    expect(fromContext.focusRing, dynamicAccent);
+    expect(fromContext.pageBackground, BentoTokens.light.pageBackground);
+    expect(fromContext.cardSurface, BentoTokens.light.cardSurface);
+  });
+
   test('Bento widget files contain no hard-coded hex colors', () {
     final hex = RegExp(
       r'#[0-9A-Fa-f]{6}|Color\(0x[0-9A-Fa-f]{8}\)',

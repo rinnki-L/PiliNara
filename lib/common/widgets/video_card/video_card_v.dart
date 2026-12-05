@@ -96,7 +96,7 @@ class VideoCardV extends StatelessWidget {
             onTap: onPushDetail,
             onLongPress: onLongPress,
             onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-            borderRadius: const .all(.circular(12)),
+            borderRadius: Style.mdRadius,
             child: Column(
               crossAxisAlignment: .start,
               children: [
@@ -113,7 +113,7 @@ class VideoCardV extends StatelessWidget {
                             src: videoItem.cover,
                             width: maxWidth,
                             height: maxHeight,
-                            borderRadius: const .vertical(top: .circular(12)),
+                            borderRadius: const .vertical(top: Style.imgRadius),
                           ),
                           if (videoItem.duration > 0)
                             PBadge(
@@ -125,9 +125,11 @@ class VideoCardV extends StatelessWidget {
                                 videoItem.duration,
                               ),
                             ),
-                          if (videoItem case RcmdVideoItemAppModel(
-                            :final canPlay,
-                          ) when canPlay != 1)
+                          if (videoItem
+                              case RcmdVideoItemAppModel(
+                                :final canPlay,
+                              )
+                              when canPlay != 1)
                             const PBadge(
                               text: '充电专属',
                               top: 6,
@@ -221,10 +223,11 @@ class VideoCardV extends StatelessWidget {
                     ),
                     maxLines: 1,
                     overflow: .ellipsis,
-                    semanticsLabel: 'UP：${remarkedName(
-                      videoItem.owner.mid,
-                      videoItem.owner.name.toString(),
-                    )}',
+                    semanticsLabel:
+                        'UP：${remarkedName(
+                          videoItem.owner.mid,
+                          videoItem.owner.name.toString(),
+                        )}',
                     style: TextStyle(
                       height: 1.5,
                       fontSize: theme.textTheme.labelMedium!.fontSize,
