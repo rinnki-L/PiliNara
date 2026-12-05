@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/bento_tokens.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -76,7 +77,7 @@ class _HomePageState extends CommonPageState<HomePage>
       if (_homeController.hideTopBar &&
           _mainController.barHideType == .instant) {
         tabBar = Material(
-          color: _colorScheme.surface,
+          color: BentoTokens.of(context).pageBackground,
           child: tabBar,
         );
       }
@@ -156,18 +157,19 @@ class _HomePageState extends CommonPageState<HomePage>
   }
 
   Widget searchBar() {
-    const borderRadius = BorderRadius.all(Radius.circular(25));
+    final tokens = BentoTokens.of(context);
+    const borderRadius = BorderRadius.all(
+      Radius.circular(BentoTokens.radiusSmall),
+    );
     return Expanded(
       child: SizedBox(
-        height: 44,
+        height: BentoTokens.minTouchTarget,
         child: Material(
           borderRadius: borderRadius,
-          color: _colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
+          color: tokens.cardSurfaceRaised,
           child: InkWell(
             borderRadius: borderRadius,
-            splashColor: _colorScheme.primaryContainer.withValues(
-              alpha: 0.3,
-            ),
+            splashColor: tokens.accentSoft,
             onTap: () => Get.toNamed(
               '/search',
               parameters: _homeController.enableSearchWord
@@ -176,24 +178,24 @@ class _HomePageState extends CommonPageState<HomePage>
             ),
             child: Row(
               children: [
-                const SizedBox(width: 14),
+                const SizedBox(width: BentoTokens.space12),
                 Icon(
                   Icons.search_outlined,
-                  color: _colorScheme.onSecondaryContainer,
+                  color: tokens.textSecondary,
                   semanticLabel: '搜索',
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: BentoTokens.space10),
                 Expanded(
                   child: Obx(
                     () => Text(
                       _homeController.defaultSearch.value,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: _colorScheme.outline),
+                      style: TextStyle(color: tokens.textSecondary),
                     ),
                   ),
                 ),
-                const SizedBox(width: 5),
+                const SizedBox(width: BentoTokens.space6),
               ],
             ),
           ),
