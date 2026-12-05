@@ -1,10 +1,8 @@
 import 'dart:async';
 
-import 'package:PiliPlus/common/assets.dart';
-import 'package:PiliPlus/common/style.dart';
-import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
+import 'package:PiliPlus/common/bento_tokens.dart';
+import 'package:PiliPlus/common/widgets/bento/bento_grid.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/player_bar.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/mine_tab_type.dart';
@@ -14,20 +12,18 @@ import 'package:PiliPlus/pages/home/view.dart';
 import 'package:PiliPlus/pages/login/controller.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/pages/mine/controller.dart';
+import 'package:PiliPlus/pages/mine/widgets/bento_profile_card.dart';
+import 'package:PiliPlus/pages/mine/widgets/bento_quick_actions_card.dart';
+import 'package:PiliPlus/pages/mine/widgets/bento_section_card.dart';
 import 'package:PiliPlus/pages/mine/widgets/fav_item.dart';
 import 'package:PiliPlus/pages/mine/widgets/history_item.dart';
 import 'package:PiliPlus/pages/mine/widgets/later_item.dart';
 import 'package:PiliPlus/pages/mine/widgets/sub_item.dart';
-import 'package:PiliPlus/utils/bili_utils.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
-import 'package:PiliPlus/utils/extension/num_ext.dart';
-import 'package:PiliPlus/utils/extension/theme_ext.dart';
-import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
-import 'package:material_ui/material_ui.dart' hide ListTile;
+import 'package:material_ui/material_ui.dart';
 
 class MinePage extends StatefulWidget {
   const MinePage({super.key, this.showBackBtn = false});
@@ -42,7 +38,6 @@ class _MediaPageState extends CommonPageState<MinePage>
     with AutomaticKeepAliveClientMixin {
   final MineController controller = Get.putOrFind(MineController.new);
   late final MainController _mainController = Get.find<MainController>();
-  late ThemeData theme;
 
   @override
   bool get wantKeepAlive => true;
@@ -68,99 +63,115 @@ class _MediaPageState extends CommonPageState<MinePage>
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    theme = Theme.of(context);
-  }
-
-  @override
   Widget build(BuildContext context) {
     super.build(context);
-    final secondary = theme.colorScheme.secondary;
-    return Column(
-      children: [
-        Padding(
-          padding: const .symmetric(vertical: 10),
-          child: _buildHeaderActions,
-        ),
-        Expanded(
-          child: Material(
-            type: .transparency,
-            child: refreshIndicator(
-              key: controller.refreshKey,
-              onRefresh: controller.onRefresh,
-              child: onBuild(
-                ListView(
-                  controller: controller.scrollController,
-                  padding: const .only(bottom: 150),
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  children: [
-                    _buildUserInfo(theme, secondary),
-                    _buildActions(secondary),
-                    for (final tab in controller.mineTabs)
-                      switch (tab) {
-                        .favorite => Obx(_buildFav),
-                        .history => Obx(_buildHistory),
-                        .later => Obx(_buildLater),
-                        .sub => Obx(_buildSub),
-                      },
-                  ],
-                ),
-              ),
-            ),
+    final tokens = BentoTokens.of(context);
+    return ColoredBox(
+      color: tokens.pageBackground,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: BentoTokens.space10),
+            child: _buildHeaderActions,
           ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActions(Color primary) {
-    return Row(
-      mainAxisAlignment: .spaceEvenly,
-      children: controller.list
-          .map(
-            (e) => Flexible(
-              child: InkWell(
-                onTap: e.onTap,
-                borderRadius: Style.mdRadius,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 80),
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: Column(
-                      spacing: 6,
-                      mainAxisSize: .min,
-                      mainAxisAlignment: .center,
-                      children: [
-                        Icon(e.icon, color: primary),
-                        Text(
-                          e.title,
-                          style: const TextStyle(fontSize: 13),
-                        ),
-                      ],
+          Expanded(
+            child: Material(
+              type: MaterialType.transparency,
+              child: refreshIndicator(
+                key: controller.refreshKey,
+                onRefresh: controller.onRefresh,
+                child: onBuild(
+                  ListView(
+                    controller: controller.scrollController,
+                    padding: const EdgeInsets.only(
+                      left: BentoTokens.pagePadding,
+                      right: BentoTokens.pagePadding,
+                      top: BentoTokens.space4,
+                      bottom: BentoTokens.pageBottomPadding,
                     ),
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: BentoTokens.pageMaxWidth,
+                          ),
+                          child: _buildBentoGrid(),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
-          )
-          .toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBentoGrid() {
+    final sections = <Widget>[
+      for (final tab in controller.mineTabs)
+        switch (tab) {
+          .favorite => _buildFav(),
+          .history => _buildHistory(),
+          .later => _buildLater(),
+          .sub => _buildSub(),
+        },
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = BentoGrid.columnsFor(constraints.maxWidth);
+        final heroSpan = columns >= 4 ? 2 : columns;
+        final sectionSpan = columns >= 4 ? 2 : 1;
+        return BentoGrid(
+          columns: columns,
+          items: [
+            BentoGridItem(
+              colSpan: heroSpan,
+              rowSpan: columns >= 4 ? 2 : 1,
+              child: _buildProfileCard(),
+            ),
+            BentoGridItem(
+              colSpan: columns >= 4 ? 2 : columns,
+              child: BentoQuickActionsCard(actions: controller.list),
+            ),
+            for (final section in sections)
+              BentoGridItem(colSpan: sectionSpan, child: section),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildProfileCard() {
+    return Obx(
+      () => BentoProfileCard(
+        userInfo: controller.userInfo.value,
+        userStat: controller.userStat.value,
+        isLogin: controller.isLogin,
+        onOpenProfile: controller.onLogin,
+        onLongPress: () => controller.onLogin(true),
+        onPush: controller.push,
+      ),
     );
   }
 
   Widget get _buildHeaderActions {
-    const iconSize = 22.0;
-    const padding = EdgeInsets.all(8);
+    const iconSize = BentoTokens.iconSize;
+    const padding = EdgeInsets.all(BentoTokens.space8);
     const style = ButtonStyle(tapTargetSize: .shrinkWrap);
     return PlayerBar(
       left: widget.showBackBtn
           ? const Padding(
-              padding: EdgeInsets.only(left: 8),
+              padding: EdgeInsets.only(left: BentoTokens.space8),
               child: BackButton(),
             )
           : const SizedBox.shrink(),
       right: Row(
-        spacing: 5,
+        spacing: BentoTokens.space4,
         mainAxisSize: .min,
         children: [
           if (!_mainController.hasHome) ...[
@@ -183,21 +194,19 @@ class _MediaPageState extends CommonPageState<MinePage>
               onPressed: () => Get.toNamed('/myReply'),
               icon: const Icon(Icons.message_outlined),
             ),
-          Obx(
-            () {
-              final anonymity = MineController.anonymity.value;
-              return IconButton(
-                iconSize: iconSize,
-                padding: padding,
-                style: style,
-                tooltip: "${anonymity ? '退出' : '进入'}无痕模式",
-                onPressed: MineController.onChangeAnonymity,
-                icon: anonymity
-                    ? const Icon(MdiIcons.incognito)
-                    : const Icon(MdiIcons.incognitoOff),
-              );
-            },
-          ),
+          Obx(() {
+            final anonymity = MineController.anonymity.value;
+            return IconButton(
+              iconSize: iconSize,
+              padding: padding,
+              style: style,
+              tooltip: "${anonymity ? '退出' : '进入'}无痕模式",
+              onPressed: MineController.onChangeAnonymity,
+              icon: anonymity
+                  ? const Icon(MdiIcons.incognito)
+                  : const Icon(MdiIcons.incognitoOff),
+            );
+          }),
           IconButton(
             iconSize: iconSize,
             padding: padding,
@@ -224,226 +233,8 @@ class _MediaPageState extends CommonPageState<MinePage>
             onPressed: () => Get.toNamed('/setting', preventDuplicates: false),
             icon: const Icon(Icons.settings_outlined),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: BentoTokens.gap),
         ],
-      ),
-    );
-  }
-
-  Widget _buildUserInfo(ThemeData theme, Color secondary) {
-    final style = TextStyle(
-      fontSize: theme.textTheme.titleMedium!.fontSize,
-      fontWeight: FontWeight.bold,
-    );
-    final labelStyle = theme.textTheme.labelMedium!.copyWith(
-      color: theme.colorScheme.outline,
-    );
-    final coinLabelStyle = TextStyle(
-      fontSize: theme.textTheme.labelMedium!.fontSize,
-      color: theme.colorScheme.outline,
-    );
-    final coinValStyle = TextStyle(
-      fontSize: theme.textTheme.labelMedium!.fontSize,
-      fontWeight: FontWeight.bold,
-      color: secondary,
-    );
-    return Obx(() {
-      final userInfo = controller.userInfo.value;
-      final levelInfo = userInfo.levelInfo;
-      final hasLevel = levelInfo != null;
-      final isVip = userInfo.vipStatus != null && userInfo.vipStatus! > 0;
-      final userStat = controller.userStat.value;
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          GestureDetector(
-            behavior: .opaque,
-            onTap: controller.onLogin,
-            onLongPress: () {
-              Feedback.forLongPress(context);
-              controller.onLogin(true);
-            },
-            onSecondaryTap: PlatformUtils.isMobile
-                ? null
-                : () => controller.onLogin(true),
-            child: Row(
-              mainAxisSize: .min,
-              children: [
-                const SizedBox(width: 20),
-                userInfo.face != null
-                    ? Stack(
-                        clipBehavior: .none,
-                        children: [
-                          NetworkImgLayer(
-                            src: userInfo.face,
-                            type: .avatar,
-                            width: 55,
-                            height: 55,
-                          ),
-                          if (isVip)
-                            Positioned(
-                              right: -1,
-                              bottom: -2,
-                              child: SvgPicture.asset(
-                                Assets.vipIcon,
-                                height: 19,
-                                semanticsLabel: "大会员",
-                              ),
-                            ),
-                        ],
-                      )
-                    : ClipOval(
-                        child: Image.asset(
-                          width: 55,
-                          height: 55,
-                          cacheHeight: 55.cacheSize(context),
-                          Assets.avatarPlaceHolder,
-                          semanticLabel: "默认头像",
-                        ),
-                      ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: .min,
-                    mainAxisAlignment: .center,
-                    crossAxisAlignment: .start,
-                    children: [
-                      Row(
-                        spacing: 6,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              userInfo.uname ?? '点击登录',
-                              style: theme.textTheme.titleMedium!.copyWith(
-                                height: 1,
-                                color: isVip && userInfo.vipType == 2
-                                    ? theme.colorScheme.vipColor
-                                    : null,
-                              ),
-                              maxLines: 1,
-                              overflow: .ellipsis,
-                            ),
-                          ),
-                          BiliUtils.levelPicture(
-                            levelInfo?.currentLevel ?? 0,
-                            isSeniorMember: userInfo.isSeniorMember == 1,
-                            height: 10,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '硬币 ',
-                              style: coinLabelStyle,
-                            ),
-                            TextSpan(
-                              text: userInfo.money?.toString() ?? '-',
-                              style: coinValStyle,
-                            ),
-                            TextSpan(
-                              text: "      经验 ",
-                              style: coinLabelStyle,
-                            ),
-                            TextSpan(
-                              text: levelInfo?.currentExp?.toString() ?? '-',
-                              style: coinValStyle,
-                            ),
-                            TextSpan(
-                              text: "/${levelInfo?.nextExp ?? '-'}",
-                              style: coinLabelStyle,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 225),
-                        child: LinearProgressIndicator(
-                          minHeight: 2.25,
-                          value: hasLevel
-                              ? levelInfo.currentExp! / levelInfo.nextExp!
-                              : 0,
-                          backgroundColor: theme.colorScheme.outline.withValues(
-                            alpha: 0.4,
-                          ),
-                          valueColor: AlwaysStoppedAnimation<Color>(secondary),
-                          stopIndicatorColor: Colors.transparent,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 20),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: .spaceEvenly,
-            children: [
-              _btn(
-                count: userStat.dynamicCount,
-                countStyle: style,
-                name: '动态',
-                labelStyle: labelStyle,
-                onTap: () => controller.push('memberDynamics'),
-              ),
-              _btn(
-                count: userStat.following,
-                countStyle: style,
-                name: '关注',
-                labelStyle: labelStyle,
-                onTap: () => controller.push('follow'),
-              ),
-              _btn(
-                count: userStat.follower,
-                countStyle: style,
-                name: '粉丝',
-                labelStyle: labelStyle,
-                onTap: () => controller.push('fan'),
-              ),
-            ],
-          ),
-        ],
-      );
-    });
-  }
-
-  Widget _btn({
-    required int? count,
-    required TextStyle countStyle,
-    required String name,
-    required TextStyle? labelStyle,
-    required VoidCallback onTap,
-  }) {
-    return Flexible(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: Style.mdRadius,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 80),
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: Column(
-              spacing: 4,
-              mainAxisSize: .min,
-              mainAxisAlignment: .center,
-              children: [
-                Text(
-                  count?.toString() ?? '-',
-                  style: countStyle,
-                ),
-                Text(
-                  name,
-                  style: labelStyle,
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -454,142 +245,170 @@ class _MediaPageState extends CommonPageState<MinePage>
   );
 
   Widget _buildFav() {
-    return _buildTab(
-      .favorite,
-      controller.favCtr!,
-      itemBuilder: (element) => FavFolderItem(
-        item: element,
-        onPop: () => _autoRefresh(controller.favCtr!),
+    return Obx(
+      () => _buildSectionCard(
+        .favorite,
+        controller.favCtr!,
+        itemBuilder: (element) => FavFolderItem(
+          item: element,
+          onPop: () => _autoRefresh(controller.favCtr!),
+        ),
+        onOpen: () =>
+            Get.toNamed('/fav')
+                ?.whenComplete(() => _autoRefresh(controller.favCtr!)),
       ),
-      onPushDetail: () => Get.toNamed(
-        '/fav',
-      )?.whenComplete(() => _autoRefresh(controller.favCtr!)),
     );
   }
 
   Widget _buildHistory() {
-    return _buildTab(
-      .history,
-      controller.historyCtr!,
-      itemBuilder: (element) => MineHistoryItem(
-        item: element,
-        onPop: () => _autoRefresh(controller.historyCtr!),
+    return Obx(
+      () => _buildSectionCard(
+        .history,
+        controller.historyCtr!,
+        itemBuilder: (element) => MineHistoryItem(
+          item: element,
+          onPop: () => _autoRefresh(controller.historyCtr!),
+        ),
+        onOpen: () =>
+            Get.toNamed('/history')
+                ?.whenComplete(() => _autoRefresh(controller.historyCtr!)),
       ),
-      onPushDetail: () => Get.toNamed(
-        '/history',
-      )?.whenComplete(() => _autoRefresh(controller.historyCtr!)),
     );
   }
 
   Widget _buildLater() {
-    return _buildTab(
-      .later,
-      controller.laterCtr!,
-      itemBuilder: (element) => MineLaterItem(
-        item: element,
-        onPop: () => _autoRefresh(controller.laterCtr!),
+    return Obx(
+      () => _buildSectionCard(
+        .later,
+        controller.laterCtr!,
+        itemBuilder: (element) => MineLaterItem(
+          item: element,
+          onPop: () => _autoRefresh(controller.laterCtr!),
+        ),
+        onOpen: () =>
+            Get.toNamed('/later')
+                ?.whenComplete(() => _autoRefresh(controller.laterCtr!)),
       ),
-      onPushDetail: () => Get.toNamed(
-        '/later',
-      )?.whenComplete(() => _autoRefresh(controller.laterCtr!)),
     );
   }
 
   Widget _buildSub() {
-    return _buildTab(
-      .sub,
-      controller.subCtr!,
-      itemBuilder: (element) => MineSubItem(
-        item: element,
-        onPop: () => _autoRefresh(controller.subCtr!),
+    return Obx(
+      () => _buildSectionCard(
+        .sub,
+        controller.subCtr!,
+        itemBuilder: (element) => MineSubItem(
+          item: element,
+          onPop: () => _autoRefresh(controller.subCtr!),
+        ),
+        onOpen: () =>
+            Get.toNamed('/subscription')
+                ?.whenComplete(() => _autoRefresh(controller.subCtr!)),
       ),
-      onPushDetail: () => Get.toNamed(
-        '/subscription',
-      )?.whenComplete(() => _autoRefresh(controller.subCtr!)),
     );
   }
 
-  Widget _buildTab<R, T>(
+  Widget _buildSectionCard<R, T>(
     MineTabType tab,
     MineRefreshMixin<R, T> tabCtr, {
     required Widget Function(T element) itemBuilder,
-    required VoidCallback onPushDetail,
+    required VoidCallback onOpen,
   }) {
-    final Widget child;
-    switch (tabCtr.loadingState.value) {
-      case Loading():
-        return const SizedBox.shrink();
-      case Success(:final response):
-        if (response == null || response.isEmpty) {
-          return const SizedBox.shrink();
-        }
-        child = SizedBox(
-          height: 180,
-          child: ListView.separated(
-            itemCount: response.length,
-            controller: tabCtr.scrollController,
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const .only(left: 20, top: 10, right: 20),
-            itemBuilder: (context, index) {
-              if (index == response.length - 1) {
-                tabCtr.onLoadMore();
-              }
-              return SizedBox(width: 180, child: itemBuilder(response[index]));
-            },
-            scrollDirection: .horizontal,
-            separatorBuilder: (_, _) => const SizedBox(width: 14),
-          ),
-        );
-      case Error(:final errMsg):
-        if (errMsg == null) return const SizedBox.shrink();
-        child = SizedBox(
-          height: 160,
-          child: Center(child: Text(errMsg, textAlign: .center)),
-        );
-    }
-    final secondary = theme.colorScheme.secondary;
-    return Column(
-      children: [
-        Divider(
-          height: 20,
-          color: theme.colorScheme.outline.withValues(alpha: 0.1),
-        ),
-        ListTile(
-          dense: true,
-          onTap: onPushDetail,
-          title: Padding(
-            padding: const EdgeInsets.only(left: 10),
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: '${tab.label}  ',
-                    style: const TextStyle(fontSize: 16, fontWeight: .bold),
-                  ),
-                  if (tabCtr.count != null)
-                    TextSpan(
-                      text: '${tabCtr.count}  ',
-                      style: TextStyle(color: secondary),
-                    ),
-                  WidgetSpan(
-                    child: Icon(
-                      Icons.arrow_forward_ios,
-                      size: 18,
-                      color: secondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          trailing: IconButton(
-            tooltip: '刷新',
-            onPressed: tabCtr.onRefresh,
-            icon: const Icon(Icons.refresh, size: 20),
-          ),
-        ),
-        child,
-      ],
+    return BentoSectionCard(
+      title: tab.label,
+      subtitle: _sectionSubtitle(tab, tabCtr),
+      icon: _sectionIcon(tab),
+      onOpen: onOpen,
+      onRefresh: tabCtr.onRefresh,
+      child: _buildSectionContent(tab, tabCtr, itemBuilder),
     );
+  }
+
+  Widget _buildSectionContent<R, T>(
+    MineTabType tab,
+    MineRefreshMixin<R, T> tabCtr,
+    Widget Function(T element) itemBuilder,
+  ) {
+    final state = tabCtr.loadingState.value;
+    return switch (state) {
+      Loading() => const BentoLoadingState(),
+      Success(:final response) =>
+        response == null || response.isEmpty
+            ? BentoEmptyState(
+                message: _emptyMessage(tab),
+                icon: _sectionIcon(tab),
+              )
+            : _buildHorizontalItems(response, tabCtr, itemBuilder),
+      Error(:final errMsg) => BentoErrorState(
+        message: errMsg ?? '加载失败',
+        onRetry: tabCtr.onRefresh,
+      ),
+    };
+  }
+
+  Widget _buildHorizontalItems<T>(
+    List<T> response,
+    MineRefreshMixin tabCtr,
+    Widget Function(T element) itemBuilder,
+  ) {
+    final children = <Widget>[];
+    for (var i = 0; i < response.length; i++) {
+      if (i == response.length - 1) {
+        tabCtr.onLoadMore();
+      }
+      if (i > 0) {
+        children.add(const SizedBox(width: BentoTokens.space12));
+      }
+      children.add(itemBuilder(response[i]));
+    }
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.only(
+        top: BentoTokens.space4,
+        bottom: BentoTokens.space4,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
+    );
+  }
+
+  String _sectionSubtitle(MineTabType tab, MineRefreshMixin tabCtr) {
+    final count = tabCtr.count;
+    if (count != null) {
+      final noun = switch (tab) {
+        .favorite => '个收藏夹',
+        .history => '条记录',
+        .later => '个视频',
+        .sub => '个订阅',
+      };
+      return '共 $count $noun';
+    }
+    return switch (tab) {
+      .favorite => '收藏夹',
+      .history => '最近观看',
+      .later => '待看视频',
+      .sub => '订阅内容',
+    };
+  }
+
+  String _emptyMessage(MineTabType tab) {
+    return switch (tab) {
+      .favorite => '还没有收藏夹',
+      .history => '还没有观看记录',
+      .later => '稍后再看是空的',
+      .sub => '还没有订阅内容',
+    };
+  }
+
+  IconData _sectionIcon(MineTabType tab) {
+    return switch (tab) {
+      .favorite => Icons.star_outline_rounded,
+      .history => Icons.history_rounded,
+      .later => Icons.watch_later_outlined,
+      .sub => Icons.subscriptions_outlined,
+    };
   }
 }
