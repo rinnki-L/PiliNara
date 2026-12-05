@@ -116,8 +116,55 @@ class BentoTokens {
     error: Color(0xFFFF8A80),
   );
 
-  static BentoTokens of(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? dark : light;
+  static BentoTokens of(BuildContext context) {
+    final extension = Theme.of(context).extension<BentoThemeData>();
+    if (extension != null) return extension.tokens;
+    return Theme.of(context).brightness == Brightness.dark ? dark : light;
+  }
+
+  /// Returns a copy with the dynamic brand accent resolved from the app theme.
+  ///
+  /// Surfaces stay neutral so the Bento hierarchy is stable while the accent
+  /// follows the user's seed / Android dynamic colour.
+  BentoTokens copyWith({
+    Color? pageBackground,
+    Color? cardSurface,
+    Color? cardSurfaceHover,
+    Color? cardSurfaceRaised,
+    Color? accent,
+    Color? accentSoft,
+    Color? onAccent,
+    Color? textPrimary,
+    Color? textSecondary,
+    Color? border,
+    Color? borderStrong,
+    Color? shadow,
+    Color? focusRing,
+    Color? iconTile,
+    Color? success,
+    Color? warning,
+    Color? error,
+  }) {
+    return BentoTokens(
+      pageBackground: pageBackground ?? this.pageBackground,
+      cardSurface: cardSurface ?? this.cardSurface,
+      cardSurfaceHover: cardSurfaceHover ?? this.cardSurfaceHover,
+      cardSurfaceRaised: cardSurfaceRaised ?? this.cardSurfaceRaised,
+      accent: accent ?? this.accent,
+      accentSoft: accentSoft ?? this.accentSoft,
+      onAccent: onAccent ?? this.onAccent,
+      textPrimary: textPrimary ?? this.textPrimary,
+      textSecondary: textSecondary ?? this.textSecondary,
+      border: border ?? this.border,
+      borderStrong: borderStrong ?? this.borderStrong,
+      shadow: shadow ?? this.shadow,
+      focusRing: focusRing ?? this.focusRing,
+      iconTile: iconTile ?? this.iconTile,
+      success: success ?? this.success,
+      warning: warning ?? this.warning,
+      error: error ?? this.error,
+    );
+  }
 
   // ---------------------------------------------------------------------------
   // Geometry
@@ -214,5 +261,49 @@ class BentoTokens {
     if (width >= desktopBreakpoint) return 4;
     if (width >= tabletBreakpoint) return 2;
     return 1;
+  }
+}
+
+/// Resolved Bento tokens for the current [ThemeData].
+///
+/// [ThemeUtils] installs this extension so widgets automatically receive the
+/// user's seed / dynamic accent while keeping the neutral Bento surfaces.
+@immutable
+class BentoThemeData extends ThemeExtension<BentoThemeData> {
+  const BentoThemeData({required this.tokens});
+
+  final BentoTokens tokens;
+
+  @override
+  BentoThemeData copyWith({BentoTokens? tokens}) =>
+      BentoThemeData(tokens: tokens ?? this.tokens);
+
+  @override
+  BentoThemeData lerp(covariant BentoThemeData? other, double t) {
+    if (other == null) return this;
+    Color blend(Color a, Color b) => Color.lerp(a, b, t)!;
+    final a = tokens;
+    final b = other.tokens;
+    return BentoThemeData(
+      tokens: BentoTokens(
+        pageBackground: blend(a.pageBackground, b.pageBackground),
+        cardSurface: blend(a.cardSurface, b.cardSurface),
+        cardSurfaceHover: blend(a.cardSurfaceHover, b.cardSurfaceHover),
+        cardSurfaceRaised: blend(a.cardSurfaceRaised, b.cardSurfaceRaised),
+        accent: blend(a.accent, b.accent),
+        accentSoft: blend(a.accentSoft, b.accentSoft),
+        onAccent: blend(a.onAccent, b.onAccent),
+        textPrimary: blend(a.textPrimary, b.textPrimary),
+        textSecondary: blend(a.textSecondary, b.textSecondary),
+        border: blend(a.border, b.border),
+        borderStrong: blend(a.borderStrong, b.borderStrong),
+        shadow: blend(a.shadow, b.shadow),
+        focusRing: blend(a.focusRing, b.focusRing),
+        iconTile: blend(a.iconTile, b.iconTile),
+        success: blend(a.success, b.success),
+        warning: blend(a.warning, b.warning),
+        error: blend(a.error, b.error),
+      ),
+    );
   }
 }
