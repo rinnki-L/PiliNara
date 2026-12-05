@@ -19,6 +19,7 @@ import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'package:PiliPlus/common/bento_tokens.dart';
 import 'package:material_ui/material_ui.dart' hide TextField;
 
 class RepostPanel extends CommonRichTextPubPage {
@@ -174,7 +175,9 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel>
   Widget _buildRefWidget() => Card(
     margin: const EdgeInsets.symmetric(horizontal: 16),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(12)),
+      borderRadius: BorderRadius.all(
+        Radius.circular(BentoTokens.radiusSmall),
+      ),
     ),
     child: Padding(
       padding: const EdgeInsets.all(10),

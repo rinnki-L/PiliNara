@@ -267,10 +267,10 @@ class _MainAppState extends PopScopeState<MainApp>
                   tilePadding: const .symmetric(vertical: 5, horizontal: 12),
                   indicatorShape: _mainController.hideSideBarLabel
                       ? const RoundedRectangleBorder(
-                          borderRadius: .all(.circular(12)),
+                          borderRadius: Style.mdRadius,
                         )
                       : const RoundedRectangleBorder(
-                          borderRadius: .all(.circular(16)),
+                          borderRadius: Style.mdRadius,
                         ),
                   children: _mainController.navigationBars
                       .map(
@@ -375,7 +375,10 @@ class _MainAppState extends PopScopeState<MainApp>
     child = Material(
       child: Pref.enableGradientBg
           ? Stack(
-              children: [Positioned.fill(child: _gradientBg()), mainLayout],
+              children: [
+                Positioned.fill(child: _gradientBg()),
+                mainLayout,
+              ],
             )
           : mainLayout,
     );
